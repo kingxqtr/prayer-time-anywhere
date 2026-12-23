@@ -49,6 +49,8 @@
     D.of[slot] = { show: showsOf(SLOTS[slot][1]).includes(k.show) ? k.show : c.show, theme: THEMES[k.theme] ? k.theme : 'sky', bg: color(k.bg), ink: color(k.ink), accent: color(k.accent), plate: !!k.plate, seconds: k.seconds !== false };
   }
   const isOwn = c => !!(c.bg || c.ink || c.accent);
+  /** The system draws the Lock Screen and every single line in a color of its own. */
+  const hasColors = slot => SLOTS[slot][0] !== 'lock' && SLOTS[slot][1] !== 'inline';
 
   function lookOf(c, sky, area) {
     const [, , themeBase, themeBright, themeAccent] = THEMES[c.theme];
@@ -96,10 +98,11 @@
   const columns = (x, size, style) => `<div class="wcols ${style}" style="font-size:${px(size)}">${x.day.prayers.map(e => `<div class="${state(x, e)}">${style === 'names' ? '' : icon(e.prayer)}<span>${L(name(e.prayer), style === 'cards' ? name(e.prayer) : CODE[e.prayer])}</span><time>${F.shortTime(e.date, x.tz)}</time></div>`).join('')}</div>`;
   /** North is up, and the arrow shows where the Kaaba is from it. */
   function rose(x) {
-    const k = x.look.isWatch ? 20 : 15, b = Math.round(x.bearing * 100) / 100;
+    // South of Makkah the Kaaba stands where the letter for north is. There the letter for south says which way is up.
+    const k = x.look.isWatch ? 20 : 15, b = Math.round(x.bearing * 100) / 100, covered = Math.abs(PT.wrap180(b)) < (x.look.isWatch ? 38 : 32);
     let ticks = '';
-    for (let i = 1; i < 12; i++) { const h = i % 3 === 0 ? 6 : 3.5; ticks += `<rect x="49.3" y="${7.5 - h / 2}" width="1.4" height="${h}" rx=".7" fill-opacity="${i % 3 === 0 ? 0.8 : 0.4}" transform="rotate(${i * 30} 50 50)"/>`; }
-    return `<svg class="rose" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="2"/>${ticks}<text x="50" y="${k * 0.6 + 3}" font-size="${k}" font-weight="800">${L('ش', 'N')}</text>` +
+    for (let i = 1; i < 12; i++) { if (covered && i === 6) continue; const h = i % 3 === 0 ? 6 : 3.5; ticks += `<rect x="49.3" y="${7.5 - h / 2}" width="1.4" height="${h}" rx=".7" fill-opacity="${i % 3 === 0 ? 0.8 : 0.4}" transform="rotate(${i * 30} 50 50)"/>`; }
+    return `<svg class="rose" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="2"/>${ticks}<text x="50" y="${covered ? 97 - k * 0.6 : k * 0.6 + 3}" font-size="${k}" font-weight="800">${covered ? L('ج', 'S') : L('ش', 'N')}</text>` +
       `<g transform="rotate(${b} 50 50)"><path d="M50 19L54.7 50H45.3z" fill="var(--wa)"/><g transform="rotate(${-b} 50 15)">${Draw.kaaba(50, 15, 17)}</g></g><circle cx="50" cy="50" r="4.5" fill="var(--wa)"/></svg>`;
   }
   const degrees = x => F.degrees(x.bearing) + ' ' + F.side(x.bearing, S.lang);
@@ -234,13 +237,13 @@
     watch: [['اضغط ضغطة طويلة على وجه الساعة ثم «تعديل».', 'Touch and hold the watch face, then tap “Edit”.'], ['اسحب لين آخر صفحة واضغط المكان اللي تبيه.', 'Swipe to the last page and tap a spot.'], ['اختر «مواقيت الصلاة» ثم «تصميمك».', 'Pick “Prayer Time”, then “Your design”.']]
   };
   function page(bar) {
-    const slot = D.slot, c = D.of[slot], [area, shape] = SLOTS[slot], x = now(), look = lookOf(c, x.sky, area), slots = Object.keys(SLOTS).filter(k => SLOTS[k][0] === area);
+    const slot = D.slot, c = D.of[slot], [area, shape] = SLOTS[slot], x = now(), look = lookOf(c, x.sky, hasColors(slot) ? area : 'lock'), slots = Object.keys(SLOTS).filter(k => SLOTS[k][0] === area);
     const seg = (what, list, on, label) => `<div class="seg" role="group" aria-label="${label}">${list.map(([k, text]) => `<button data-do="${what}" data-v="${k}" aria-pressed="${k === on}">${text}</button>`).join('')}</div>`;
     const toggle = (what, title, on) => `<label><span>${title}</span><input class="switch" type="checkbox" role="switch" data-do="${what}"${on ? ' checked' : ''}></label>`, own = (what, title, value) => `<label><span>${title}</span><input class="well" type="color" data-in="${what}" value="${value.toLowerCase()}" aria-label="${title}"></label>`;
-    const switches = [!isHome(shape) && counts(c.show) ? toggle('wSeconds', L('الثواني في العد', 'Seconds in the countdown'), c.seconds) : '', slot === 'watchCircular' || slot === 'watchRectangular' ? toggle('wPlate', L('خلفية ملوّنة', 'Colored background'), c.plate) : ''].join('');
+    const canHavePlate = slot === 'watchCircular' || slot === 'watchRectangular', switches = [!isHome(shape) && counts(c.show) && !(shape === 'corner' && c.show === 'prayerRing') ? toggle('wSeconds', L('الثواني في العد', 'Seconds in the countdown'), c.seconds) : '', canHavePlate ? toggle('wPlate', L('خلفية ملوّنة', 'Colored background'), c.plate) : ''].join('');
     const swatch = k => { const v = lookOf(Object.assign(plain(), { theme: k, plate: c.plate }), x.sky, area), on = c.theme === k && !isOwn(c); return `<button data-do="wTheme" data-v="${k}" aria-pressed="${on}"><span style="background:${area === 'watch' && !c.plate ? '#000' : gradient(v.back)}"><svg viewBox="0 0 20 23" aria-hidden="true"><path d="${Draw.arch(1.5, 1.5, 17, 20).d}" fill="none" stroke="${v.accent}" stroke-width="2.5" stroke-linecap="round"/></svg></span>${of(THEMES[k])}</button>`; };
-    const colors = area === 'lock' ? `<p class="note plain">${icon('info')}<span>${L('ألوان شاشة القفل تجي من إعدادات الجهاز، فما نغيرها من هنا.', 'The device picks the Lock Screen\'s colors, so there is nothing to choose here.')}</span></p>`
-      : `<section><h2 class="head2">${L('اللون', 'Color')}</h2><div class="themes">${Object.keys(THEMES).map(swatch).join('')}</div></section><div class="rows">${own('wBg', L('خلفية من اختيارك', 'Your own background'), c.bg || look.back[look.back.length >> 1])}${own('wInk', L('لون الكتابة', 'Text color'), look.ink)}${own('wAccent', L('لون التمييز', 'Highlight color'), look.accent)}${isOwn(c) ? `<button data-do="wPlain" style="color:var(--live)">${L('شيل ألواني', 'Remove my colors')}</button>` : ''}</div><button class="btn soft" data-do="wSpread">${L('نفس الألوان لكل الأحجام', 'Use these colors everywhere')}</button>`;
+    const colors = !hasColors(slot) ? `<p class="note plain">${icon('info')}<span>${area === 'lock' ? L('ألوان شاشة القفل تجي من إعدادات الجهاز، فما نغيرها من هنا.', 'The device picks the Lock Screen\'s colors, so there is nothing to choose here.') : L('لون السطر يجي من وجه الساعة، فما نغيره من هنا.', 'The watch face picks the color of the line, so there is nothing to choose here.')}</span></p>`
+      : `<section><h2 class="head2">${L('اللون', 'Color')}</h2><div class="themes">${Object.keys(THEMES).map(swatch).join('')}</div></section><div class="rows">${isHome(shape) || canHavePlate && c.plate ? own('wBg', L('خلفية من اختيارك', 'Your own background'), c.bg || look.back[look.back.length >> 1]) : ''}${own('wInk', L('لون الكتابة', 'Text color'), look.ink)}${own('wAccent', L('لون التمييز', 'Highlight color'), look.accent)}${isOwn(c) ? `<button data-do="wPlain" style="color:var(--live)">${L('شيل ألواني', 'Remove my colors')}</button>` : ''}</div><button class="btn soft" data-do="wSpread">${L('نفس الألوان لكل الأحجام', 'Use these colors everywhere')}</button>`;
     return `<div class="page wide">${bar}<div class="studio"><div class="st stack">${seg('wArea', Object.entries(AREAS).map(([k, v]) => [k, of(v)]), area, L('المكان', 'Where'))}<div class="wall w-${area}" data-k="wall">${face(slot, Object.assign(x, { look, show: c.show }))}</div>${seg('wSlot', slots.map(k => [k, of(SHAPES[SLOTS[k][1]])]), slot, L('الحجم', 'Size'))}` +
       `<p class="note plain">${icon('phone')}<span>${L('هذي معاينة. عشان يطلع في جهازك، اختر نفس الشكل من البرنامج: الإعدادات، «صمّم الودجت».', 'This is a preview. To get it on your device, choose the same design in the app: Settings, Design your widgets.')}</span></p></div>` +
       `<div class="stack far"><section><h2 class="head2">${L('وش تبي فيه', 'What it shows')}</h2><div class="shows">${showsOf(shape).map(k => `<button data-do="wShow" data-v="${k}" aria-pressed="${k === c.show}">${icon(SHOWS[k][2])}${of(SHOWS[k])}</button>`).join('')}</div></section>${switches ? `<div class="rows">${switches}</div>` : ''}${colors}` +
@@ -264,7 +267,8 @@
     for (const e of page.querySelectorAll('.wall [data-fit]')) {
       e.style.setProperty('--f', 1);
       if (e.dataset.fit === 'box') { for (let f = 1; f > 0.5 && (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1); f -= 0.05) e.style.setProperty('--f', f.toFixed(2)); continue; }
-      if (e.scrollWidth > e.clientWidth + 0.5) e.style.setProperty('--f', Math.max(0.5, e.clientWidth / e.scrollWidth * 0.985).toFixed(3));
+      // Letters do not shrink quite as evenly as numbers do, so it looks again.
+      for (let i = 0, f = 1; i < 3 && f > 0.5 && e.scrollWidth > e.clientWidth + 0.5; i++) { f = Math.max(0.5, f * e.clientWidth / e.scrollWidth * 0.985); e.style.setProperty('--f', f.toFixed(3)); }
     }
   }
 

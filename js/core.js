@@ -146,8 +146,8 @@
         rise = pass(0.8333, true, lat); set = pass(0.8333, false, lat);
       }
       const sunrise = rise === null ? transit - 6 * 3600e3 : rise, sunset = set === null ? transit + 6 * 3600e3 : set, night = DAY - (sunset - sunrise);
-      const committee = method === 'moonsightingCommittee', share = angle => this.high === 'seventh' ? 1 / 7 : angle / 60;
-      let fajr = pass(m.fajr, true, lat), isha = m.isha === null ? null : pass(m.isha, false, lat);
+      const committee = method === 'moonsightingCommittee', share = angle => this.high === 'seventh' && abs(latitude) >= 45 ? 1 / 7 : angle / 60;
+      let fajr = pass(m.fajr, true, lat), isha = m.isha === null ? null : pass(m.isha, false, lat), isEstimated = lat !== latitude;
       if (fajr === null) fajr = -Infinity;
       if (isha === null) isha = Infinity;
       if (committee) {
@@ -157,8 +157,9 @@
         fajr = Math.max(fajr, sunrise - dawn);
         isha = Math.min(isha, sunset + dusk);
       } else {
-        fajr = Math.max(fajr, sunrise - night * share(m.fajr));
-        if (m.isha !== null) isha = Math.min(isha, sunset + night * share(m.isha));
+        const first = sunrise - night * share(m.fajr), last = sunset + night * share(m.isha);
+        if (fajr < first) { fajr = first; isEstimated = true; }
+        if (m.isha !== null && isha > last) { isha = last; isEstimated = true; }
       }
       // Asr: the shadow at noon, and then the length of the thing itself on top of it (twice for the Hanafi madhab).
       const noonShadow = tan(abs(lat - Sun.place(transit, longitude).declination) * rad);
@@ -169,7 +170,7 @@
       const dhuhr = up(transit + (committee ? 300e3 : 0)), maghrib = up(sunset + (committee ? 180e3 : 0));
       if (m.minutes) isha = maghrib + Math.min(m.minutes(hijri(noonMs, tz).month === 9) * 60000, night * 0.4);
       const afternoon = Math.max(nearest(asr === null ? transit + (sunset - transit) * 0.6 : asr), dhuhr + 60000);
-      return { fajr: nearest(fajr), sunrise: down(sunrise), dhuhr, asr: afternoon, maghrib, isha: nearest(isha), isEstimated: lat !== latitude };
+      return { fajr: nearest(fajr), sunrise: down(sunrise), dhuhr, asr: afternoon, maghrib, isha: nearest(isha), isEstimated };
     }
   }
   /** 0 at the previous prayer, 1 at the next. */

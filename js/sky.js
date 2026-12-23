@@ -64,7 +64,7 @@
   // MARK: Stars. None among the words: beside an Arabic letter a star reads as one of its dots.
 
   /** The sky of a page or a card. `clear` names what must stay free of stars. */
-  const scene = (name, clear) => `<div class="sky sky-${name}"><svg class="stars" data-keep data-clear="${clear || ''}" aria-hidden="true"></svg><div class="clouds" data-keep><i></i><i></i><i></i></div></div>`;
+  const scene = (name, clear) => `<div class="sky sky-${name}" data-k="sky"><svg class="stars" data-keep data-clear="${clear || ''}" aria-hidden="true"></svg><div class="clouds" data-keep><i></i><i></i><i></i></div></div>`;
   function sow(svg) {
     const box = svg.getBoundingClientRect();
     if (!box.width || !box.height) return;
@@ -79,7 +79,7 @@
     }
     svg.innerHTML = groups.map(g => `<g fill="#fff">${g}</g>`).join('');
   }
-  const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(list => { for (const e of list) sow(e.target); }), seen = new WeakSet();
+  const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(list => { for (const e of list) if (e.target.classList.contains('stars')) sow(e.target); }), seen = new WeakSet();
   /** After a page was drawn: its skies get their stars. */
   function shine(page) {
     for (const s of page.querySelectorAll('.stars')) if (!seen.has(s)) { seen.add(s); if (watch) watch.observe(s); else sow(s); }
@@ -102,7 +102,7 @@
       `<rect x="${f(l)}" y="${f(t)}" width="${s}" height="${s}" rx="${c}" fill="none" stroke="#F2BE57" stroke-width="${f(Math.max(1, s * 0.05))}"/></g>`;
   };
   function dial(o) {
-    const { bearing, sun, letters, live, ok, numbers = true } = o, near = d => Math.abs(PT.wrap180(d - bearing)) < 15;
+    const { bearing, sun, letters, live, ok, numbers = true } = o, near = d => Math.abs(PT.wrap180(d - bearing)) < 25;
     let words = '';
     if (numbers) for (let i = 0; i < 12; i++) { const p = at(i * 30, 161); words += `<text class="up" x="${p[0]}" y="${p[1]}" font-size="17.2" font-weight="600" fill="var(--ink2)">${i * 30}</text>`; }
     letters.forEach((w, i) => { if (!near(i * 90)) { const p = at(i * 90, numbers ? 126 : 146); words += `<text class="up" x="${p[0]}" y="${p[1]}" font-size="${numbers ? 31 : 38}" font-weight="800" fill="var(--${i ? 'ink' : 'live'})">${w}</text>`; } });

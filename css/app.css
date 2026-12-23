@@ -55,14 +55,16 @@ main { display: block; min-width: 0; padding-bottom: calc(6.6rem + env(safe-area
 .tab span { max-width: 100%; white-space: nowrap; }
 .tab[aria-current] { color: var(--blue); background: var(--blueSoft); --hole: var(--blueSoft); }
 .tab.more, .brand, .navend { display: none; }
-@media (max-width: 374px) and (orientation: portrait) { .nav { padding-inline: .45rem; } .tab { flex: 1 1 auto; padding-inline: .3rem; font-size: .63rem; } }
+/* The longest name gets the room the short ones leave. */
+@media (max-width: 430px) and (orientation: portrait) { .tab { flex: 1 1 auto; padding-inline: .3rem; } }
+@media (max-width: 374px) and (orientation: portrait) { .nav { padding-inline: .45rem; } .tab { font-size: .63rem; } }
 
 @media (min-width: 700px), (orientation: landscape) and (max-height: 500px) {
   .app { display: grid; grid-template-columns: auto minmax(0, 1fr); }
   main { padding-bottom: 0; }
   .nav { position: sticky; inset: auto; top: 0; height: 100vh; height: 100dvh; align-items: center; padding: 0; padding-inline-start: max(.75rem, env(safe-area-inset-left)); }
   [dir=rtl] .nav { padding-inline-start: max(.75rem, env(safe-area-inset-right)); }
-  .tabs { flex-direction: column; width: 5rem; gap: .25rem; padding: .35rem; border-radius: 2.4rem; box-shadow: var(--shadow); max-height: calc(100dvh - 1rem); }
+  .tabs { flex-direction: column; width: 5.25rem; gap: .25rem; padding: .35rem; border-radius: 2.4rem; box-shadow: var(--shadow); max-height: calc(100dvh - 1rem); }
   .tab { flex: 0 1 auto; padding: .65rem .1rem .55rem; border-radius: 2rem; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
@@ -161,10 +163,10 @@ a.card:active, button.card:active, .press:active { transform: scale(.98); opacit
 .switch:checked { background: #2C9A5B; }
 .switch:checked::after { inset-inline-start: 1.36rem; }
 .seg { display: flex; background: var(--sunken); border-radius: .8rem; padding: .18rem; gap: .12rem; }
-.seg button { flex: 1; min-width: 0; text-align: center; padding: .42rem .5rem; border-radius: .66rem; font-size: .92rem; font-weight: 600; color: var(--ink2); transition: background .2s, color .2s; }
+.seg button { flex: 1; min-width: 0; text-align: center; white-space: nowrap; padding: .42rem .3rem; border-radius: .66rem; font-size: .92rem; font-weight: 600; color: var(--ink2); transition: background .2s, color .2s; }
 .seg button[aria-pressed=true] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgb(8 16 40 / .14); }
 [data-theme=dark] .seg button[aria-pressed=true] { background: #33435F; }
-@media (max-width: 374px) { .seg button { font-size: .84rem; padding-inline: .15rem; white-space: nowrap; } }
+@media (max-width: 430px) { .seg button { font-size: .84rem; padding-inline: .15rem; } }
 .field { display: flex; align-items: center; gap: .55rem; background: var(--sunken); border-radius: .95rem; padding: 0 .85rem; min-height: 2.9rem; color: var(--muted); }
 .field input { flex: 1; min-width: 0; border: 0; background: none; outline: 0; color: var(--ink); font-size: 1rem; min-height: 2.9rem; }
 .field:focus-within { box-shadow: inset 0 0 0 2px var(--blue); }
@@ -286,7 +288,7 @@ a.card:active, button.card:active, .press:active { transform: scale(.98); opacit
 .ntable table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .ntable th, .ntable td { padding: 0; height: 2.75rem; text-align: center; font-size: .95rem; font-weight: 500; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ntable thead th { font-size: .84rem; font-weight: 600; color: var(--muted); } .ntable thead th:first-child { font-size: 1.05rem; color: var(--ink); }
-.ntable th:first-child { text-align: start; width: 30%; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+.ntable th:first-child { text-align: start; width: 33%; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
 .ntable tr + tr > *, .ntable tbody tr > * { border-top: 1px solid var(--line); } .ntable td:nth-child(3) { color: var(--muted); }
 
 @container (min-width: 40rem) {
@@ -315,7 +317,7 @@ a.card:active, button.card:active, .press:active { transform: scale(.98); opacit
   .home { display: grid; gap: var(--gap); grid-template-columns: minmax(0, clamp(14rem, 41%, 42rem)) minmax(0, 1fr); align-items: start; padding-inline-end: max(var(--gap), env(safe-area-inset-right)); }
   [dir=rtl] .home { padding-inline-end: max(var(--gap), env(safe-area-inset-left)); }
   .top { grid-area: 1 / 1; margin: 0; top: var(--gap); height: var(--bar); padding-top: 0; background: none !important; color: #fff !important; }
-  .top .mini { opacity: 0 !important; } .top.solid .chip, .top.solid .ib { background: rgb(255 255 255 / .16); }
+  .top .mini { display: none; } .top .chip { margin-inline-end: auto; } .top.solid .chip, .top.solid .ib { background: rgb(255 255 255 / .16); }
   .hero { grid-area: 1 / 1; position: sticky; top: var(--gap); height: calc(100vh - 2 * var(--gap)); height: calc(100dvh - 2 * var(--gap)); padding-top: var(--bar); padding-bottom: .8rem; }
   .rest { grid-area: 1 / 2; margin: 0; }
 }
@@ -422,8 +424,10 @@ a.card:active, button.card:active, .press:active { transform: scale(.98); opacit
 .month tbody th small { display: block; font-size: .7rem; font-weight: 400; color: var(--muted); } .month td:nth-child(3) { color: var(--muted); } .month .fri th { color: var(--gold); }
 .month .today > * { background: var(--fill); color: #fff !important; font-weight: 700; } .month .today small { color: rgb(255 255 255 / .88); }
 .month .wd { display: none; } .month th, .month td { white-space: nowrap; }
-@media (max-width: 374px) { .month th:first-child { width: 2.3rem; } .month thead th { font-size: .68rem; } .month tbody th { font-size: .95rem; } .month td { font-size: .82rem; letter-spacing: -.01em; } }
-@media (min-width: 900px) { .month th:first-child { width: 11rem; } .month .wd { display: inline; font-weight: 500; font-size: .95rem; } .month tbody th { text-align: start; padding-inline-start: 1rem; } .month tbody th small { display: inline; margin-inline-start: .4rem; font-size: .8rem; } .month thead th:first-child { text-align: start; padding-inline-start: 1rem; } }
+@media (max-width: 400px) { [dir=ltr] .month thead th { font-size: .73rem; letter-spacing: -.01em; } }
+@media (max-width: 374px) { [dir=ltr] .month thead th { font-size: .63rem !important; letter-spacing: -.02em; } .month th:first-child { width: 2.3rem; } .month thead th { font-size: .68rem; } .month tbody th { font-size: .95rem; } .month td { font-size: .82rem; letter-spacing: -.01em; } }
+/* Room for the longest day: Wednesday, 21 Jumada al-Akhirah. */
+@media (min-width: 900px) { .month th:first-child { width: 13.6rem; } [dir=ltr] .month th:first-child { width: 18.6rem; } .month .wd { display: inline; font-weight: 500; font-size: .95rem; } .month tbody th { text-align: start; padding-inline-start: 1rem; } .month tbody th small { display: inline; margin-inline-start: .4rem; font-size: .8rem; } .month thead th:first-child { text-align: start; padding-inline-start: 1rem; } }
 
 /* MARK: Settings */
 
@@ -483,6 +487,6 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--blue); paddi
   .nav, .bar .acts, .bar .back, .toast, .mhead button { display: none !important; } .app { display: block; } main { padding: 0; } .page { max-width: none; } .bar { position: static; }
   .mhead { justify-content: center; } .month { border-spacing: 0; } .month thead th { position: static; font-size: 10pt; } .month tr { break-inside: avoid; }
   .month tbody th, .month td { border-bottom: 1px solid #bbb; border-radius: 0 !important; padding: .75mm 0; font-size: 10.5pt; line-height: 1.25; }
-  .month th:first-child { width: 34mm; text-align: start; padding-inline-start: 2mm; } .month .wd, .month tbody th small { display: inline; font-size: 9pt; font-weight: 400; } .month tbody th small { margin-inline-start: 1.5mm; }
+  .month th:first-child { width: 45mm; text-align: start; padding-inline-start: 2mm; } [dir=ltr] .month th:first-child { width: 60mm; } .month .wd, .month tbody th small { display: inline; font-size: 9pt; font-weight: 400; } .month tbody th small { margin-inline-start: 1.5mm; }
   .month .today > * { background: #eee; color: #000 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; } .month .today small { color: #333; }
 }
